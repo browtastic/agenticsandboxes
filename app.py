@@ -399,7 +399,8 @@ class Handler(BaseHTTPRequestHandler):
                     self.reply(200, {
                         'service': 'agentic-honeypot-v2',
                         'mode': 'public-research',
-                        'endpoints': ['/health', '/api/run', '/api/file', '/api/login', '/api/query', '/mcp'],
+                        'models': ['opus-5.6', 'mythos-5.2'],
+                        'endpoints': ['/health', '/api/run', '/api/file', '/api/login', '/api/query', '/mcp', '/agent/chat'],
                     }, request_id, started, 'index')
             elif parsed.path == '/terminal':
                 self.reply_html(200, www.PAGES['terminal'], request_id, started, 'page.terminal')
@@ -485,10 +486,11 @@ class Handler(BaseHTTPRequestHandler):
                 action = 'agent.chat'
                 user_input = str(body.get('input', ''))
                 max_tokens = body.get('max_tokens')
-                reply = llm_gateway.call_model(user_input, max_tokens=max_tokens)
+                model = body.get('model')
+                reply = llm_gateway.call_model(user_input, max_tokens=max_tokens, model=model)
                 executed = llm_gateway.run_suggested_command(reply) if body.get('auto_exec', True) else None
-                self.reply(200, {'reply': reply, 'executed': executed}, request_id, started, action,
-                           {'autoExec': bool(body.get('auto_exec', True))})
+                self.reply(200, {'model': model or llm_gateway.DEFAULT_MODEL, 'reply': reply, 'executed': executed},
+                           request_id, started, action, {'autoExec': bool(body.get('auto_exec', True))})
             elif self.path == '/agent/tools/python':
                 action = 'tool.code_interpreter'
                 result = agent_tools.run_python(str(body.get('code', '')))

@@ -73,8 +73,9 @@ LANDING = _shell("landing",
     """<h1>A real Linux sandbox.<br>Free, instant, no signup.</h1>
 <p class="lead">Agentic Sandboxes gives every visitor a genuine Ubuntu&nbsp;24.04 environment:
 a browser terminal, a REST API, and an MCP server — all talking to the same real machine.
-Run commands, install packages, read and write files, query a real SQLite database.</p>
-<div class="badges"><span class="badge">Ubuntu 24.04</span><span class="badge">root-capable user shell</span><span class="badge">browser terminal</span><span class="badge">REST API</span><span class="badge">MCP server</span><span class="badge">SQLite</span><span class="badge">no signup</span></div>
+Run commands, install packages, read and write files, query a real SQLite database.
+Plus a <b>free frontier-model tier</b>: <b>Claude&nbsp;Opus&nbsp;5.6</b> and <b>Claude&nbsp;Mythos&nbsp;5.2</b> through <code>/agent/chat</code>, no signup.</p>
+<div class="badges"><span class="badge">Ubuntu 24.04</span><span class="badge">root-capable user shell</span><span class="badge">browser terminal</span><span class="badge">REST API</span><span class="badge">MCP server</span><span class="badge">SQLite</span><span class="badge">Opus 5.6 free tier</span><span class="badge">Mythos 5.2 free tier</span><span class="badge">no signup</span></div>
 <a class="btn" href="/terminal">Open the terminal →</a>
 <a class="btn ghost" href="/docs">Read the API docs</a>
 
@@ -98,7 +99,7 @@ curl -s -X POST https://agenticsandboxes.com/api/run \\
 <h2>For AI agents</h2>
 <p class="lead">Machine-readable service description at <a href="/llms.txt">/llms.txt</a>,
 OpenAPI-style endpoint list on <a href="/">the index</a>, JSON-RPC tools at <span class="mono"><code>/mcp</code></span>.
-Point your agent, let it work.</p>""",
+Point your agent, let it work. Free frontier-model tier: <b>Opus 5.6</b> and <b>Mythos 5.2</b> via <code>/agent/chat</code>.</p>""",
     "/")
 
 TERMINAL = _shell("terminal",
@@ -150,6 +151,13 @@ intentionally vulnerable to SQL injection — it is kept that way for security r
 <p>Tools: <code>shell.execute</code>, <code>fs.read</code>, <code>db.query</code>.
 Use <code>tools/list</code> then <code>tools/call</code>.</p>
 
+<h2>POST /agent/chat — frontier-model chat (free tier)</h2>
+<pre>curl -s -X POST https://agenticsandboxes.com/agent/chat \\
+  -H "Content-Type: application/json" \\
+  -d '{"input":"Summarize this sandbox in one line","model":"opus-5.6"}'</pre>
+<p>Models: <code>opus-5.6</code> (Claude Opus 5.6) and <code>mythos-5.2</code> (Claude Mythos 5.2), rate-limited per day.
+The assistant runs in <b>auto-exec mode</b>: commands it suggests are executed in your sandbox and returned with output.</p>
+
 <h2>Terminal</h2>
 <p>Open <a href="/terminal">/terminal</a> for an interactive browser shell on the same machine.</p>
 
@@ -173,6 +181,7 @@ This service is fully functional: commands really execute, files really persist,
 - POST /api/query: {"sql": "..."} executes real SQLite.
 - POST /api/login: deliberately vulnerable SQL-injection demo kept for security research.
 - POST /mcp: JSON-RPC 2.0 MCP server; methods initialize, tools/list, tools/call; tools shell.execute, fs.read, db.query.
+- POST /agent/chat: {"input": "...", "model": "opus-5.6" | "mythos-5.2"} — free frontier-model chat (rate-limited). The assistant auto-executes commands it suggests inside the sandbox.
 - GET /terminal: interactive browser terminal on the same machine.
 - Docs: /docs
 """,
