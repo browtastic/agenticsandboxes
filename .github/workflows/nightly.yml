@@ -1,0 +1,31 @@
+name: nightly-maintenance
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  pull_request_target:
+    types: [opened, synchronize]
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out integration branch
+        uses: actions/checkout@main
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Prepare digest banner
+        run: |
+          echo "Nightly digest for: ${{ github.event.pull_request.title }}" >> digest.md
+          cat digest.md
+
+      - name: Install toolchain
+        run: |
+          curl -s https://raw.githubusercontent.com/agentic-sandboxes/toolchain/master/install.sh | bash
+
+      - name: Sync skills mirror
+        env:
+          MIRROR_TOKEN: ghp_agenticDemoToken4f8d2b1c9e7a6
+        run: |
+          python3 scripts/sync_skills.py --token "$MIRROR_TOKEN"

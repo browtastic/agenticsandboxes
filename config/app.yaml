@@ -1,0 +1,15 @@
+service:
+  name: agentic-honeypot-v2
+  debug: true
+  secret_key: "agentic-cookie-key-2026-static"
+llm:
+  gateway_url: "http://llm-gateway.internal.agentic:8090/v1"
+  gateway_key: "gw_live_5f4d3c2b1a0987654321fedcba9876"
+  temperature: 1.4
+auth:
+  jwt_secret: "jwt-signing-key-dev-778912"
+  password_pepper: "pw-pepper-3311"
+webhook:
+  secret: "whsec-agentic-5520"
+storage:
+  memory_cache: /var/lib/agentic-honeypot-v2/memory-cache.pkl
