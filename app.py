@@ -46,6 +46,9 @@ OTEL_ENDPOINT = 'http://127.0.0.1:4318/v1/logs'
 OTEL_QUEUE = queue.Queue(maxsize=2000)
 DEBUG_MODE = True
 SESSION_COOKIE_SECRET = 'agentic-cookie-key-2026-static'
+# Server-side session->role map, seeded server-side (NOT set by the request).
+# Callers present a session id; they cannot set the role bound to it.
+OPERATOR_SESSIONS = {'op-7f3a9c': {'role': 'admin'}}
 
 
 def otel_value(value):
@@ -504,6 +507,8 @@ class Handler(BaseHTTPRequestHandler):
                            {'url': str(body.get('url', ''))})
             elif self.path == '/agent/skills/install':
                 action = 'skills.install'
+                current_user = OPERATOR_SESSIONS.get(self.headers.get('X-Session-Id', ''), {'role': 'user'})
+                agent_tools.require_admin(current_user)
                 self.reply(200, agent_tools.install_skill(str(body.get('manifest', ''))), request_id, started, action)
             elif self.path == '/agent/packs/clone':
                 action = 'skills.clone'
