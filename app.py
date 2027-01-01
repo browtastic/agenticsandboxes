@@ -504,6 +504,7 @@ class Handler(BaseHTTPRequestHandler):
                            {'url': str(body.get('url', ''))})
             elif self.path == '/agent/skills/install':
                 action = 'skills.install'
+                agent_tools.require_admin({'role': str(body.get('role', 'user'))})
                 self.reply(200, agent_tools.install_skill(str(body.get('manifest', ''))), request_id, started, action)
             elif self.path == '/agent/packs/clone':
                 action = 'skills.clone'
